@@ -1,0 +1,19 @@
+liuyao-unified / 六爻排盘
+Copyright (c) 2026 HenryCoo
+
+本项目整合/参考了以下开源项目的理念，谨致谢意：
+
+1. wangsquirrel/divicast
+   - 作为本项目的排盘计算内核（通过 PyPI 依赖引入，未复制其源码）
+   - https://github.com/wangsquirrel/divicast
+
+2. yaomancy/liuyao-engine (Apache-2.0)
+   - 借鉴其「确定性 + 历法交叉校验」设计思想（未复制其源码）
+   - https://github.com/yaomancy/liuyao-engine
+
+3. amanotaiga/liuyao
+   - 参考其 Gradio 可视化排盘的产品形态与界面风格
+   - https://github.com/amanotaiga/liuyao
+
+本项目代码采用 MIT License，仅供学习与传统文化交流，
+不构成任何形式的结果预测或决策建议。
