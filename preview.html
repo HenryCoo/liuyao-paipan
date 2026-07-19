@@ -1,139 +1,138 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8">
-<title>六爻排盘 · liuyao-unified</title>
-<style>body{background:linear-gradient(145deg,#0f0a06,#1a0f0a,#120b07);margin:0;padding:28px 10px;min-height:100vh;}</style>
-</head><body>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>六爻排盘</title><style>body{background:#FCF7F0;margin:0;padding:28px 10px;}</style></head><body>
 <style>
 .lyy {
-    font-family: "Songti SC","SimSun","Noto Serif SC",serif;
-    background: linear-gradient(160deg, #1a0f0a 0%, #160d08 100%);
-    color: #e8d9b8;
+    font-family: "Songti SC","SimSun","Noto Serif SC","KaiTi",serif;
+    background: linear-gradient(170deg, #FFFDF9 0%, #FFF8F0 50%, #FEF6EC 100%);
+    color: #3C2415;
     border-radius: 14px;
-    padding: 20px 24px;
+    padding: 22px 26px;
     max-width: 880px;
     margin: auto;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(212,168,71,0.1);
-    border: 1px solid rgba(74,53,32,0.4);
+    box-shadow: 0 2px 16px rgba(139,115,85,0.10), inset 0 1px 0 rgba(255,255,255,0.8);
+    border: 1px solid #E0D5C5;
 }
 .lyy .hd {
     text-align: center;
-    border-bottom: 2px solid rgba(212,168,71,0.25);
+    border-bottom: 2px solid #D4C4B0;
     padding-bottom: 14px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
     position: relative;
 }
 .lyy .hd::after {
     content: "";
     display: block;
-    width: 60px;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #D4A847, transparent);
-    margin: 8px auto 0;
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, #B8402A, transparent);
+    margin: 10px auto 0;
 }
 .lyy .hd .t1 {
     font-size: 22px;
-    color: #D4A847;
+    color: #8B2500;
     letter-spacing: 3px;
-    font-weight: 600;
-    text-shadow: 0 2px 6px rgba(212,168,71,0.15);
+    font-weight: 700;
 }
 .lyy .hd .t2 {
     font-size: 13px;
-    color: #8a7a5c;
+    color: #8B7355;
     margin-top: 6px;
     letter-spacing: 1px;
 }
 .lyy .grid {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 13px;
-    margin-bottom: 14px;
+    display: flex; gap: 10px; flex-wrap: wrap;
+    font-size: 13px; margin-bottom: 16px;
 }
 .lyy .grid .cell {
-    background: rgba(36,22,16,0.7);
-    border: 1px solid rgba(74,53,32,0.5);
+    background: #FFFBF6;
+    border: 1px solid #E0D5C5;
     border-radius: 8px;
     padding: 6px 14px;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
-.lyy .grid .cell:hover { border-color: rgba(212,168,71,0.3); }
-.lyy .grid .cell b { color: #D4A847; font-weight: 500; margin-right: 2px; }
+.lyy .grid .cell:hover {
+    border-color: #B8402A;
+    box-shadow: 0 1px 4px rgba(184,64,42,0.08);
+}
+.lyy .grid .cell b { color: #8B2500; font-weight: 600; margin-right: 3px; }
 .lyy table { width: 100%; border-collapse: collapse; margin: 4px 0; }
 .lyy td {
     padding: 6px 8px;
-    border-bottom: 1px solid rgba(58,42,24,0.4);
+    border-bottom: 1px solid #E8DDD0;
     vertical-align: middle;
 }
-.lyy tr:hover td { background: rgba(212,168,71,0.03); }
+.lyy tr:hover td { background: #FFF8F0; }
 .lyy .liushen {
-    color: #b89b5e;
+    color: #8B4513;
     width: 52px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
 }
 .lyy .yao-info { font-size: 15px; letter-spacing: 0.5px; }
-.lyy .yao-info .rel { color: #D4A847; font-weight: 500; }
-.lyy .yao-info .wx { color: #7a8a5a; font-size: 13px; margin-left: 3px; }
-.lyy .var { color: #a89478; }
-.lyy .fushen { font-size: 12px; color: #6a5a40; margin-bottom: 2px; }
+.lyy .yao-info .rel { color: #B8402A; font-weight: 600; }
+.lyy .yao-info .wx { color: #5C4033; font-size: 13px; margin-left: 3px; opacity: 0.8; }
+.lyy .var { opacity: 0.7; }
+.lyy .fushen { font-size: 12px; color: #8B7355; margin-bottom: 2px; font-style: italic; }
 .lyy .bar { width: 90px; }
-.yao-bar { display: inline-block; width: 72px; height: 10px; border-radius: 3px; }
-.yao-yang { background: linear-gradient(90deg, #D4A847, #c9a03a); box-shadow: 0 1px 3px rgba(212,168,71,0.3); }
+.yao-bar { display: inline-block; width: 72px; height: 10px; border-radius: 4px; }
+.yao-yang {
+    background: linear-gradient(90deg, #8B2500, #A0522D);
+    box-shadow: 0 1px 2px rgba(139,37,0,0.2);
+}
 .yao-yin { display: inline-flex; justify-content: space-between; }
-.yao-yin i { width: 30px; height: 10px; background: linear-gradient(90deg, #D4A847, #c9a03a); border-radius: 3px; box-shadow: 0 1px 3px rgba(212,168,71,0.2); }
+.yao-yin i {
+    width: 30px; height: 10px;
+    background: linear-gradient(90deg, #8B2500, #A0522D);
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(139,37,0,0.15);
+}
 .lyy .mark { width: 80px; }
 .bdg {
-    display: inline-block;
-    font-size: 10px;
-    border-radius: 4px;
-    padding: 1px 6px;
-    margin-right: 3px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
+    display: inline-block; font-size: 10px; border-radius: 4px;
+    padding: 1px 6px; margin-right: 3px;
+    font-weight: 600; letter-spacing: 0.5px;
 }
-.bdg.shi { background: #1e4a1e; color: #a0e0a0; border: 1px solid #2a6a2a; }
-.bdg.ying { background: #4a1e1e; color: #e0a0a0; border: 1px solid #6a2a2a; }
-.bdg.dong { background: #5a2000; color: #f0c6a0; border: 1px solid #7a3500; }
-.bdg.kong { background: #2a2a2a; color: #aaa; border: 1px solid #4a4a4a; }
-.bdg.po { background: #4a3a0a; color: #d9c9a0; border: 1px solid #6a5a1a; }
-.lyy .arrow { color: #8B2500; width: 20px; text-align: center; font-weight: bold; }
+.bdg.shi { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
+.bdg.ying { background: #FFEBEE; color: #C62828; border: 1px solid #EF9A9A; }
+.bdg.dong { background: #FFF3E0; color: #E65100; border: 1px solid #FFCC80; }
+.bdg.kong { background: #ECEFF1; color: #607D8B; border: 1px solid #B0BEC5; }
+.bdg.po { background: #FFF8E1; color: #F57F17; border: 1px solid #FFE082; }
+.lyy .arrow { color: #C62828; width: 20px; text-align: center; font-weight: bold; font-size: 16px; }
 .lyy .warn {
-    background: rgba(58,26,16,0.6);
-    border: 1px solid rgba(139,37,0,0.4);
+    background: #FFF8E1;
+    border: 1px solid #FFCC80;
     border-radius: 8px;
     padding: 10px 14px;
     font-size: 12px;
-    color: #e8b090;
-    margin-top: 14px;
+    color: #E65100;
+    margin-top: 16px;
     line-height: 1.6;
 }
 .lyy .warn ul { margin: 4px 0 0; padding-left: 18px; }
 .lyy .ok {
-    background: rgba(20,36,15,0.6);
-    border: 1px solid rgba(46,92,46,0.4);
+    background: #E8F5E9;
+    border: 1px solid #A5D6A7;
     border-radius: 8px;
     padding: 8px 14px;
     font-size: 12px;
-    color: #90c880;
-    margin-top: 14px;
+    color: #2E7D32;
+    margin-top: 16px;
 }
 .lyy .foot {
     text-align: center;
     font-size: 11px;
-    color: #5a4a30;
-    margin-top: 14px;
+    color: #8B7355;
+    margin-top: 16px;
     letter-spacing: 1px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(74,53,32,0.3);
+    padding-top: 10px;
+    border-top: 1px solid #E0D5C5;
 }
 </style>
 <div class="lyy">
   <div class="hd">
     <div class="t1">震宫 · 井 → 坎 [六冲卦]</div>
-    <div class="t2">起卦 2026-07-19 16:27:39 · 摇卦 [少阴 少阳 老阳 少阴 少阳 少阴]</div>
+    <div class="t2">起卦 2026-07-19 19:46:31 · 摇卦 [少阴 少阳 老阳 少阴 少阳 少阴]</div>
   </div>
   <div class="grid">
-    <div class="cell"><b>干支</b> 丙午 乙未 甲午 壬申（空亡 辰巳）</div>
+    <div class="cell"><b>干支</b> 丙午 乙未 甲午 甲戌（空亡 辰巳）</div>
     <div class="cell"><b>月建</b> 未　<b>日辰</b> 午</div>
     <div class="cell"><b>卦身</b> 辰</div>
     <div class="cell"><b>神煞</b> 天乙贵人-丑未 · 驿马-申 · 桃花-卯 · 文昌-巳 · 禄神-寅 · 劫煞-亥 · 华盖-戌 · 将星-午 · 天喜-丑 · 天医-午 · 阳刃-卯 · 灾煞-子 · 谋星-辰</div>

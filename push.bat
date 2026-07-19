@@ -1,19 +1,25 @@
 @echo off
 chcp 65001 >nul
+
 cd /d "%~dp0"
-echo ============================
-echo  GitHub
-echo  https://github.com/HenryCoo/liuyao-paipan.git
-echo ============================
+
+echo ===============================
+echo  Push to GitHub
+echo  https://github.com/HenryCoo/liuyao-paipan
+echo ===============================
 echo.
-echo 
-echo 
+echo [Hint] First push opens browser login.
+echo        Subsequent pushes use saved credentials.
 echo.
+
 git push -u origin main
+
 echo.
 if %errorlevel% equ 0 (
-    echo [OK] £¡ https://github.com/HenryCoo/liuyao-paipan 
+    echo [OK] Push successful!
+    echo  Open https://github.com/HenryCoo/liuyao-paipan
 ) else (
-    echo [err] github.com liuyao-paipan
+    echo [FAIL] Make sure the empty repo exists on GitHub first.
 )
+
 pause
