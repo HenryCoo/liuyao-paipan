@@ -96,14 +96,204 @@ def do_interpret(result_state, api_key, base_url, model, question):
     if not api_key:
         yield "⚠ **请在左侧「AI 解卦设置」中填写 API Key**"
         return
-    yield from interpret_stream(result_state, api_key, base_url, model, question)
+    # BUG 修复：state 是 {meta, calendar_check, reading}，解卦需要 reading 部分
+    reading = result_state.get("reading", result_state)
+    yield from interpret_stream(reading, api_key, base_url, model, question)
 
 
 CSS = """
-.gradio-container {background: #120B07 !important;}
-#title {text-align:center; color:#D4A847; font-family:"Songti SC","SimSun",serif;}
-#title h1 {font-size:28px; letter-spacing:6px; margin-bottom:4px;}
-#title p {color:#a08c62; font-size:13px;}
+/* ── 全局背景与字体 ── */
+.gradio-container {
+    background: linear-gradient(145deg, #0f0a06 0%, #1a0f0a 50%, #120b07 100%) !important;
+    font-family: "Songti SC", "SimSun", "Noto Serif SC", serif !important;
+    max-width: 1400px !important;
+    margin: 0 auto !important;
+    padding: 16px 24px !important;
+}
+
+/* ── 标题区 ── */
+#title {
+    text-align: center;
+    padding: 20px 0 8px;
+    background: linear-gradient(180deg, rgba(212,168,71,0.08), transparent);
+    border-bottom: 1px solid rgba(212,168,71,0.15);
+    margin-bottom: 20px;
+    border-radius: 12px 12px 0 0;
+}
+#title h1 {
+    font-size: 32px;
+    letter-spacing: 10px;
+    margin-bottom: 6px;
+    color: #D4A847;
+    text-shadow: 0 2px 8px rgba(212,168,71,0.2);
+    font-weight: 600;
+}
+#title p {
+    color: #8a7a5c;
+    font-size: 13px;
+    letter-spacing: 2px;
+    opacity: 0.8;
+}
+
+/* ── 输入面板 ── */
+.gradio-container .form {
+    background: rgba(30,20,14,0.6) !important;
+    border: 1px solid rgba(74,53,32,0.5) !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+    backdrop-filter: blur(4px);
+}
+
+/* ── Radio ── */
+.gr-radio label, .gr-checkbox label {
+    color: #c9b594 !important;
+    font-size: 13px !important;
+}
+
+/* ── Textbox / Number ── */
+.gradio-container input[type="text"],
+.gradio-container input[type="password"],
+.gradio-container input[type="number"],
+.gradio-container textarea {
+    background: rgba(15,10,7,0.8) !important;
+    border: 1px solid rgba(74,53,32,0.6) !important;
+    border-radius: 8px !important;
+    color: #e8d9b8 !important;
+    font-family: inherit !important;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.gradio-container input:focus,
+.gradio-container textarea:focus {
+    border-color: #D4A847 !important;
+    box-shadow: 0 0 0 2px rgba(212,168,71,0.1) !important;
+    outline: none !important;
+}
+
+/* ── Label ── */
+.gradio-container label {
+    color: #a08c62 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    letter-spacing: 1px;
+}
+
+/* ── 按钮 ── */
+button.primary {
+    background: linear-gradient(135deg, #8B2500, #6B1C00) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    color: #f0d9b0 !important;
+    font-family: inherit !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    letter-spacing: 4px;
+    padding: 12px 24px !important;
+    transition: all 0.3s !important;
+    box-shadow: 0 2px 8px rgba(139,37,0,0.3) !important;
+}
+button.primary:hover {
+    background: linear-gradient(135deg, #a03000, #8B2500) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 16px rgba(139,37,0,0.5) !important;
+}
+button.secondary {
+    background: rgba(212,168,71,0.15) !important;
+    border: 1px solid rgba(212,168,71,0.3) !important;
+    border-radius: 10px !important;
+    color: #D4A847 !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    padding: 10px 20px !important;
+    transition: all 0.3s !important;
+}
+button.secondary:hover {
+    background: rgba(212,168,71,0.25) !important;
+    border-color: rgba(212,168,71,0.5) !important;
+}
+
+/* ── Accordion ── */
+.gradio-container .accordion {
+    border: 1px solid rgba(74,53,32,0.4) !important;
+    border-radius: 10px !important;
+    background: rgba(30,20,14,0.4) !important;
+}
+.gradio-container .accordion > .label-wrap {
+    color: #D4A847 !important;
+    font-size: 13px !important;
+    letter-spacing: 1px;
+}
+
+/* ── Markdown 输出 ── */
+.gradio-container .markdown-body,
+.gradio-container .prose {
+    color: #d9c9a0 !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    line-height: 1.8 !important;
+}
+.gradio-container .markdown-body h1,
+.gradio-container .markdown-body h2,
+.gradio-container .markdown-body h3,
+.gradio-container .markdown-body h4 {
+    color: #D4A847 !important;
+    border-color: rgba(212,168,71,0.2) !important;
+    font-family: inherit !important;
+}
+.gradio-container .markdown-body strong {
+    color: #e8d9b8 !important;
+}
+.gradio-container .markdown-body blockquote {
+    border-left-color: #8B2500 !important;
+    background: rgba(139,37,0,0.08) !important;
+    color: #c9b594 !important;
+}
+.gradio-container .markdown-body code {
+    background: rgba(212,168,71,0.12) !important;
+    color: #D4A847 !important;
+    border-radius: 4px !important;
+    padding: 1px 6px !important;
+}
+.gradio-container .markdown-body pre {
+    background: rgba(15,10,7,0.9) !important;
+    border: 1px solid rgba(74,53,32,0.5) !important;
+    border-radius: 8px !important;
+}
+
+/* ── HTML 组件 ── */
+.gradio-container .html-container {
+    border-radius: 12px !important;
+}
+
+/* ── Code 组件 ── */
+.gradio-container .code-wrap {
+    border-radius: 8px !important;
+}
+
+/* ── 分隔线 ── */
+.gradio-container hr {
+    border-color: rgba(74,53,32,0.4) !important;
+}
+
+/* ── 滚动条 ── */
+.gradio-container ::-webkit-scrollbar {
+    width: 6px;
+}
+.gradio-container ::-webkit-scrollbar-track {
+    background: rgba(15,10,7,0.5);
+    border-radius: 3px;
+}
+.gradio-container ::-webkit-scrollbar-thumb {
+    background: rgba(212,168,71,0.3);
+    border-radius: 3px;
+}
+.gradio-container ::-webkit-scrollbar-thumb:hover {
+    background: rgba(212,168,71,0.5);
+}
+
+/* ── 页面底部留白 ── */
+.gradio-container .footer {
+    display: none !important;
+}
 """
 
 
@@ -174,7 +364,7 @@ def build_app():
                 btn = gr.Button("起 卦", variant="primary", size="lg")
 
                 # ── AI 解卦区域 ──
-                gr.HTML('<hr style="border-color:#3a2a18;margin:16px 0;">')
+                gr.HTML('<div style="border-top:1px solid rgba(212,168,71,0.15);margin:20px 0 16px;"></div>')
                 question = gr.Textbox(
                     label="您想问的问题（选填）",
                     placeholder="例如：近期感情运势如何？", scale=1

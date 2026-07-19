@@ -2,7 +2,7 @@
 """
 排盘渲染层：HTML（Gradio 用）与纯文本。
 
-风格参考 amanotaiga/liuyao：古朴神秘（深棕黑底、古铜金、朱砂红）。
+风格：古朴神秘 · 深棕黑底 · 古铜金 · 朱砂红。
 """
 from __future__ import annotations
 
@@ -78,7 +78,6 @@ def render_html(result: CastResult) -> str:
     coin_map = {0: "老阴", 1: "少阳", 2: "少阴", 3: "老阳"}
     yaogua = " ".join(coin_map[c] for c in s["yaogua"])
 
-    warn_html = ""
     if meta["warnings"]:
         lis = "".join(f"<li>{w}</li>" for w in meta["warnings"])
         warn_html = f'<div class="warn"><b>⚠ 历法校验</b><ul>{lis}</ul></div>'
@@ -87,40 +86,129 @@ def render_html(result: CastResult) -> str:
 
     return f"""
 <style>
-.lyy {{ font-family: "Songti SC","SimSun",serif; background:#1A0F0A; color:#E8D9B8; border-radius:12px; padding:18px 20px; max-width:860px; margin:auto; }}
-.lyy .hd {{ text-align:center; border-bottom:1px solid #5a4426; padding-bottom:10px; margin-bottom:12px; }}
-.lyy .hd .t1 {{ font-size:20px; color:#D4A847; letter-spacing:2px; }}
-.lyy .hd .t2 {{ font-size:13px; color:#a08c62; margin-top:4px; }}
-.lyy .grid {{ display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin-bottom:10px; }}
-.lyy .grid .cell {{ background:#241610; border:1px solid #4a3520; border-radius:8px; padding:6px 12px; }}
-.lyy .grid .cell b {{ color:#D4A847; font-weight:normal; }}
-.lyy table {{ width:100%; border-collapse:collapse; }}
-.lyy td {{ padding:5px 6px; border-bottom:1px dashed #3a2a18; vertical-align:middle; }}
-.lyy .liushen {{ color:#b89b5e; width:52px; font-size:13px; }}
-.lyy .yao-info {{ font-size:15px; }}
-.lyy .yao-info .rel {{ color:#D4A847; }}
-.lyy .yao-info .wx {{ color:#8f9c6a; font-size:13px; margin-left:2px; }}
-.lyy .var {{ color:#c9b594; }}
-.lyy .fushen {{ font-size:12px; color:#7d6a4a; }}
-.lyy .bar {{ width:90px; }}
-.yao-bar {{ display:inline-block; width:74px; height:10px; }}
-.yao-yang {{ background:#D4A847; border-radius:2px; }}
-.yao-yin {{ display:inline-flex; justify-content:space-between; }}
-.yao-yin i {{ width:32px; height:10px; background:#D4A847; border-radius:2px; }}
-.lyy .mark {{ width:80px; }}
-.bdg {{ display:inline-block; font-size:11px; border-radius:4px; padding:0 5px; margin-right:3px; font-weight:normal; }}
-.bdg.shi {{ background:#2e5c2e; color:#c6f0c6; }}
-.bdg.ying {{ background:#5c2e2e; color:#f0c6c6; }}
-.bdg.dong {{ background:#8B2500; color:#ffd9c6; }}
-.bdg.kong {{ background:#3a3a3a; color:#bbb; }}
-.bdg.po {{ background:#5c4a1a; color:#e8d9a0; }}
-.lyy .arrow {{ color:#8B2500; width:20px; text-align:center; }}
-.lyy .names {{ text-align:center; margin:12px 0 4px; font-size:17px; color:#E8D9B8; }}
-.lyy .names b {{ color:#D4A847; }}
-.lyy .warn {{ background:#3a1a10; border:1px solid #8B2500; border-radius:8px; padding:8px 12px; font-size:12px; color:#f0c0a0; margin-top:12px; }}
-.lyy .warn ul {{ margin:4px 0 0; padding-left:18px; }}
-.lyy .ok {{ background:#14240f; border:1px solid #2e5c2e; border-radius:8px; padding:6px 12px; font-size:12px; color:#a8d8a0; margin-top:12px; }}
-.lyy .foot {{ text-align:center; font-size:11px; color:#6a5a40; margin-top:12px; }}
+.lyy {{
+    font-family: "Songti SC","SimSun","Noto Serif SC",serif;
+    background: linear-gradient(160deg, #1a0f0a 0%, #160d08 100%);
+    color: #e8d9b8;
+    border-radius: 14px;
+    padding: 20px 24px;
+    max-width: 880px;
+    margin: auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(212,168,71,0.1);
+    border: 1px solid rgba(74,53,32,0.4);
+}}
+.lyy .hd {{
+    text-align: center;
+    border-bottom: 2px solid rgba(212,168,71,0.25);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    position: relative;
+}}
+.lyy .hd::after {{
+    content: "";
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #D4A847, transparent);
+    margin: 8px auto 0;
+}}
+.lyy .hd .t1 {{
+    font-size: 22px;
+    color: #D4A847;
+    letter-spacing: 3px;
+    font-weight: 600;
+    text-shadow: 0 2px 6px rgba(212,168,71,0.15);
+}}
+.lyy .hd .t2 {{
+    font-size: 13px;
+    color: #8a7a5c;
+    margin-top: 6px;
+    letter-spacing: 1px;
+}}
+.lyy .grid {{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    margin-bottom: 14px;
+}}
+.lyy .grid .cell {{
+    background: rgba(36,22,16,0.7);
+    border: 1px solid rgba(74,53,32,0.5);
+    border-radius: 8px;
+    padding: 6px 14px;
+    transition: border-color 0.2s;
+}}
+.lyy .grid .cell:hover {{ border-color: rgba(212,168,71,0.3); }}
+.lyy .grid .cell b {{ color: #D4A847; font-weight: 500; margin-right: 2px; }}
+.lyy table {{ width: 100%; border-collapse: collapse; margin: 4px 0; }}
+.lyy td {{
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(58,42,24,0.4);
+    vertical-align: middle;
+}}
+.lyy tr:hover td {{ background: rgba(212,168,71,0.03); }}
+.lyy .liushen {{
+    color: #b89b5e;
+    width: 52px;
+    font-size: 13px;
+    font-weight: 500;
+}}
+.lyy .yao-info {{ font-size: 15px; letter-spacing: 0.5px; }}
+.lyy .yao-info .rel {{ color: #D4A847; font-weight: 500; }}
+.lyy .yao-info .wx {{ color: #7a8a5a; font-size: 13px; margin-left: 3px; }}
+.lyy .var {{ color: #a89478; }}
+.lyy .fushen {{ font-size: 12px; color: #6a5a40; margin-bottom: 2px; }}
+.lyy .bar {{ width: 90px; }}
+.yao-bar {{ display: inline-block; width: 72px; height: 10px; border-radius: 3px; }}
+.yao-yang {{ background: linear-gradient(90deg, #D4A847, #c9a03a); box-shadow: 0 1px 3px rgba(212,168,71,0.3); }}
+.yao-yin {{ display: inline-flex; justify-content: space-between; }}
+.yao-yin i {{ width: 30px; height: 10px; background: linear-gradient(90deg, #D4A847, #c9a03a); border-radius: 3px; box-shadow: 0 1px 3px rgba(212,168,71,0.2); }}
+.lyy .mark {{ width: 80px; }}
+.bdg {{
+    display: inline-block;
+    font-size: 10px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-right: 3px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}}
+.bdg.shi {{ background: #1e4a1e; color: #a0e0a0; border: 1px solid #2a6a2a; }}
+.bdg.ying {{ background: #4a1e1e; color: #e0a0a0; border: 1px solid #6a2a2a; }}
+.bdg.dong {{ background: #5a2000; color: #f0c6a0; border: 1px solid #7a3500; }}
+.bdg.kong {{ background: #2a2a2a; color: #aaa; border: 1px solid #4a4a4a; }}
+.bdg.po {{ background: #4a3a0a; color: #d9c9a0; border: 1px solid #6a5a1a; }}
+.lyy .arrow {{ color: #8B2500; width: 20px; text-align: center; font-weight: bold; }}
+.lyy .warn {{
+    background: rgba(58,26,16,0.6);
+    border: 1px solid rgba(139,37,0,0.4);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #e8b090;
+    margin-top: 14px;
+    line-height: 1.6;
+}}
+.lyy .warn ul {{ margin: 4px 0 0; padding-left: 18px; }}
+.lyy .ok {{
+    background: rgba(20,36,15,0.6);
+    border: 1px solid rgba(46,92,46,0.4);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #90c880;
+    margin-top: 14px;
+}}
+.lyy .foot {{
+    text-align: center;
+    font-size: 11px;
+    color: #5a4a30;
+    margin-top: 14px;
+    letter-spacing: 1px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(74,53,32,0.3);
+}}
 </style>
 <div class="lyy">
   <div class="hd">
