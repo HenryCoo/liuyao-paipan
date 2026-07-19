@@ -2,10 +2,11 @@
 """
 liuyao-unified Web 界面（Gradio）。
 
-整合三家之长的一体化六爻排盘：
+整合三家之长的一体化六爻排盘 + AI 解卦：
 - divicast        → 排盘内核 + 标准 JSON
 - liuyao-engine   → 双历法交叉校验 + seed 可复现
 - amanotaiga/liuyao → 可视化 Web 排盘 + 多种起卦方式
+- AI 解卦          → 对接 LLM API 进行专业卦象解读（排盘结果正下方）
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from liuyao_core import (
     METHOD_LINES,
     METHOD_MANUAL,
     cast,
+    interpret_stream,
     render_html,
 )
 
@@ -81,8 +83,20 @@ def do_cast(method_label, time_text, seed, cnts_text, lines_text, bits, moving_t
 
     result = cast(method, **kwargs)
     html = render_html(result)
-    js = json.dumps(result.to_json_dict(), ensure_ascii=False, indent=2)
-    return html, js
+    state = result.to_json_dict()
+    js = json.dumps(state, ensure_ascii=False, indent=2)
+    return html, js, state
+
+
+def do_interpret(result_state, api_key, base_url, model, question):
+    """流式 AI 解卦。"""
+    if not result_state:
+        yield "⚠ **请先点击「起卦」获得排盘结果**"
+        return
+    if not api_key:
+        yield "⚠ **请在左侧「AI 解卦设置」中填写 API Key**"
+        return
+    yield from interpret_stream(result_state, api_key, base_url, model, question)
 
 
 CSS = """
@@ -98,10 +112,11 @@ def build_app():
         gr.HTML("""
         <div id="title">
           <h1>六 爻 排 盘</h1>
-          <p>liuyao-unified · 内核 divicast · 双历法交叉校验 · 标准 JSON 输出 · 仅供学习交流</p>
+          <p>liuyao-unified · 内核 divicast · 双历法交叉校验 · AI 智能解卦 · 仅供学习交流</p>
         </div>""")
 
         with gr.Row():
+            # ── 左：输入 ──
             with gr.Column(scale=4):
                 method = gr.Radio(
                     choices=list(_METHOD_LABELS.keys()),
@@ -117,13 +132,32 @@ def build_app():
                     seed = gr.Number(label="随机种子（可复现，留空=真随机）", value=None, precision=0, scale=1)
 
                 cnts_text = gr.Textbox(
-                    label="摇卦结果：每爻字面朝上数 0-3（初爻→上爻，逗号分隔）",
+                    label="三铜钱结果：每爻字面向上的个数（0-3）。字面(有字)=阴，背面(无字)=阳。"
+                          "初爻→上爻，逗号分隔",
                     placeholder="2,1,3,2,1,2", visible=False,
                 )
                 lines_text = gr.Textbox(
-                    label="六爻数值：6老阴/7少阳/8少阴/9老阳（初爻→上爻，逗号分隔）",
+                    label="六爻数值：6老阴(▬▬动) / 7少阳(━━━) / 8少阴(▬▬) / 9老阳(━━━动)。"
+                          "初爻→上爻，逗号分隔",
                     placeholder="8,7,9,8,7,8", visible=False,
                 )
+                cnts_helper = gr.HTML("""
+                <div style="background:#241610;border:1px solid #4a3520;border-radius:8px;padding:8px 12px;margin:4px 0;font-size:12px;color:#c9b594;">
+                  <b style="color:#D4A847;">字面数 ↔ 六爻数值 对照表</b><br>
+                  <table style="width:100%;border-collapse:collapse;margin:4px 0;">
+                    <tr><th style="text-align:left;border-bottom:1px solid #3a2a18;padding:2px 6px;">字面数</th>
+                        <th style="text-align:left;border-bottom:1px solid #3a2a18;padding:2px 6px;">背面数</th>
+                        <th style="text-align:left;border-bottom:1px solid #3a2a18;padding:2px 6px;">雅称</th>
+                        <th style="text-align:left;border-bottom:1px solid #3a2a18;padding:2px 6px;">数值</th>
+                        <th style="text-align:left;border-bottom:1px solid #3a2a18;padding:2px 6px;">爻象</th></tr>
+                    <tr><td style="padding:2px 6px;">0</td><td style="padding:2px 6px;">3背</td><td style="padding:2px 6px;">老阴（动）</td><td style="padding:2px 6px;">6</td><td style="padding:2px 6px;">▬▬ × → ━━━</td></tr>
+                    <tr><td style="padding:2px 6px;">1</td><td style="padding:2px 6px;">2背</td><td style="padding:2px 6px;">少阳</td><td style="padding:2px 6px;">7</td><td style="padding:2px 6px;">━━━</td></tr>
+                    <tr><td style="padding:2px 6px;">2</td><td style="padding:2px 6px;">1背</td><td style="padding:2px 6px;">少阴</td><td style="padding:2px 6px;">8</td><td style="padding:2px 6px;">▬▬</td></tr>
+                    <tr><td style="padding:2px 6px;">3</td><td style="padding:2px 6px;">0背</td><td style="padding:2px 6px;">老阳（动）</td><td style="padding:2px 6px;">9</td><td style="padding:2px 6px;">━━━ ○ → ▬▬</td></tr>
+                  </table>
+                  <span style="color:#8f9c6a;">💡 <b>字面</b> = 有字的一面（阴） | <b>背面</b> = 无字的一面（阳）<br>
+                  摇铜钱 6 次，每次数几个<b>字面朝上</b>，按顺序填入即可。</span>
+                </div>""", visible=False)
                 with gr.Row(visible=False) as hexcode_row:
                     bits = gr.Textbox(label="卦码（6位 0/1，初爻在前，1=阳）", placeholder="011010", scale=1)
                     moving_text = gr.Textbox(label="动爻位置（1-6，逗号分隔，可空）", placeholder="4,5,6", scale=1)
@@ -139,25 +173,70 @@ def build_app():
 
                 btn = gr.Button("起 卦", variant="primary", size="lg")
 
+                # ── AI 解卦区域 ──
+                gr.HTML('<hr style="border-color:#3a2a18;margin:16px 0;">')
+                question = gr.Textbox(
+                    label="您想问的问题（选填）",
+                    placeholder="例如：近期感情运势如何？", scale=1
+                )
+                with gr.Accordion("🤖 AI 解卦设置", open=False):
+                    api_key = gr.Textbox(
+                        label="API Key",
+                        placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                        type="password",
+                    )
+                    base_url = gr.Textbox(
+                        label="API 地址", value="https://api.deepseek.com/v1",
+                        placeholder="https://api.deepseek.com/v1",
+                    )
+                    model = gr.Textbox(
+                        label="模型名", value="deepseek-chat",
+                        placeholder="deepseek-chat / gpt-4o / etc.",
+                    )
+                ai_btn = gr.Button("🤖 AI 解卦", variant="secondary")
+
+            # ── 右：输出 ──
             with gr.Column(scale=8):
-                out_html = gr.HTML(label="排盘")
+                out_html = gr.HTML(label="排盘结果")
+                interpret_out = gr.Markdown(
+                    label="卦象解读",
+                    value="*点击「AI 解卦」按钮后，解卦结果将显示在此处*",
+                )
                 with gr.Accordion("标准 JSON（LLM 友好）", open=False):
                     out_json = gr.Code(language="json", label="")
 
+        # ── 状态 ──
+        result_state = gr.State(None)
+
+        # ── 事件绑定 ──
+
+        # 起卦方式切换
         def toggle(m):
+            show_manual = _METHOD_LABELS[m] == METHOD_MANUAL
+            show_lines = _METHOD_LABELS[m] == METHOD_LINES
+            show_hex = _METHOD_LABELS[m] == METHOD_HEXCODE
+            show_coin = _METHOD_LABELS[m] == METHOD_COIN
             return (
-                gr.update(visible=_METHOD_LABELS[m] == METHOD_MANUAL),
-                gr.update(visible=_METHOD_LABELS[m] == METHOD_LINES),
-                gr.update(visible=_METHOD_LABELS[m] == METHOD_HEXCODE),
-                gr.update(visible=_METHOD_LABELS[m] == METHOD_COIN),
+                gr.update(visible=show_manual),
+                gr.update(visible=show_lines),
+                gr.update(visible=show_hex),
+                gr.update(visible=show_coin),
+                gr.update(visible=show_manual),
             )
+        method.change(toggle, method, [cnts_text, lines_text, hexcode_row, seed, cnts_helper])
 
-        method.change(toggle, method, [cnts_text, lines_text, hexcode_row, seed])
-
+        # 起卦
         btn.click(
             do_cast,
             [method, time_text, seed, cnts_text, lines_text, bits, moving_text, calendar, late_zi_same_day],
-            [out_html, out_json],
+            [out_html, out_json, result_state],
+        )
+
+        # AI 解卦
+        ai_btn.click(
+            do_interpret,
+            [result_state, api_key, base_url, model, question],
+            [interpret_out],
         )
 
         gr.Examples(
